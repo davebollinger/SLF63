@@ -65,3 +65,6 @@ complete set of glyphs (i.e. a more extensive "character set") hasn't been
 created for each.  A method of "monkey-patching" several unicode diacritical
 glyphs is demonstrated in the sample code for the "SANS" font, using additional
 glyph data from the partial font "SANSi18n".
+
+If you find this useful/helpful, consider buying me a coffee - thanks!
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://www.buymeacoffee.com/davebollinger)
