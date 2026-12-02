@@ -20,6 +20,7 @@ class SLF63 {
    * @param y {number} - The y-coordinate for the top of the rendered text
    * @param capHeight {number} - The font size in output units (default: 10)
    * @param options {object} - An optional dictionary of various styling options:
+   *   @param options.alignX {string} - x-alignment: left (default), center, right
    *   @param options.alignY {string} - y-alignment: top (default), middle (of cap height), center (of full height), baseline, bottom
    *   @param options.bold {boolean} - if true doubles polylines to mimic bold, if false (default) does not double polylines
    *   @param options.boldOffset {number} - the x-offset to use when doubling polylines for bold (default: 0.5)
@@ -32,9 +33,12 @@ class SLF63 {
    * @returns {array} - Array of polylines in output units
    */
   textToPolylines(txt, x, y, capHeight=10, options={}) {
+    if (!txt || txt.length === 0) return [];
     // normalize internal-grid-size to output-font-size
     let unitScale = capHeight / this.capheight;
+    
     // retrieve options:
+    let alignX = options.alignX !== undefined ? options.alignX : "left";
     let alignY = options.alignY != undefined ? options.alignY : "top";
     let bold = options.bold != undefined ? options.bold : false;
     let boldOffset = options.boldOffset !== undefined ? options.boldOffset : 0.5;
@@ -44,14 +48,19 @@ class SLF63 {
     let proportional = options.proportional !== undefined ? options.proportional : true;
     let scaleX = options.scaleX != undefined ? options.scaleX : 1;
     let scaleY = options.scaleY != undefined ? options.scaleY : 1;
-    // actual processing:
+
+    // precalc metrics
     let cursorX = x;
+    let totalSpanRows = this.rows-1;
     if (alignY=="middle") y-=(this.capheight/2)*unitScale*scaleY;
-    else if (alignY=="center") y-=(this.rows/2)*unitScale*scaleY;
+    else if (alignY=="center") y-=(totalSpanRows/2)*unitScale*scaleY;
     else if (alignY=="baseline") y-=(this.capheight)*unitScale*scaleY;
-    else if (alignY=="bottom") y-=(this.rows)*unitScale*scaleY;
-    else { /* "top" or unrecognized = NOP */ }
+    else if (alignY=="bottom") y-=totalSpanRows*unitScale*scaleY;
     let baselineY = y + this.baserow * unitScale * scaleY;
+    let stepAdvance = letterSpacing * scaleX;
+    let boldAdvance = bold ? boldOffset : 0;
+
+    // actual processing:
     let lines = [];
     for (let i = 0; i < txt.length; i++) {
       let ch = txt[i];
@@ -75,9 +84,21 @@ class SLF63 {
           lines.push({ points: opts, char: ch });
         }
       }
-      cursorX += (gWidth * unitScale + letterSpacing) * scaleX;
+      cursorX += gWidth * unitScale * scaleX + boldAdvance + stepAdvance;
     }
-  return lines;
+
+    // horizontal alignment is post-processing
+    if (alignX === "center" || alignX === "right") {
+      let totalWidth = Math.max(0, cursorX - stepAdvance - x);
+      let shiftX = alignX === "center" ? -totalWidth / 2 : -totalWidth;
+      for (let line of lines) {
+        for (let pt of line.points) {
+          pt[0] += shiftX;
+        }
+      }
+    }
+    
+    return lines;
   } // textToPolylines()
 
   /*
@@ -101,7 +122,7 @@ class SLF63 {
   }
 
   /**
-   * Renders a string of text as polylines using the font's glyphs AND returns as SVG.
+   * Renders a string of text as polylines using the font's glyphs.
    * @param txt {string} - The text string to convert
    * @param x {number} - The x-coordinate for the left of the rendered text
    * @param y {number} - The y-coordinate for the top of the rendered text

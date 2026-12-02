@@ -58,6 +58,7 @@ Included fonts:
 - CURVY - A cursive hand-written style font loosely based on Lucida Handwriting
 - OCRY - A block font loosely based on OCRA
 - GEOMY - A dingbat style font with geometric shapes and box-drawing glyphs
+- EUROY - A "squarer" sans-serif font loosely based on Eurostile
 
 All fonts contain glyphs for each of the 95 printable ASCII characters (32-126).
 The font format is capable of handling any Unicode character, but a more

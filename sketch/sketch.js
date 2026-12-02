@@ -11,7 +11,7 @@ let fontsansi18n;
 let svgrec;
 
 async function setup() {
-  createCanvas(1000, 500);
+  createCanvas(1000, 550);
   pixelDensity(2);
   fonts = {
     "SANS" : new SLF63(await loadJSON("SLF63_SANS.json")),
@@ -22,13 +22,17 @@ async function setup() {
     "HANDY": new SLF63(await loadJSON("SLF63_HANDY.json")),
     "CURVY": new SLF63(await loadJSON("SLF63_CURVY.json")),
     "GEOMY": new SLF63(await loadJSON("SLF63_GEOMY.json")),
+    "EUROY": new SLF63(await loadJSON("SLF63_EUROY.json")),
   }; // end of "real" fonts
 
   // patch a version of SANS with sample unicode diacriticals
   fontsansi18n = new SLF63(await loadJSON("SLF63_SANS.json")); // base
   let jsoni18n = await loadJSON("SLF63_SANSi18n.json"); // patch
   Object.assign(fontsansi18n.glyphs, jsoni18n.glyphs); // base-patched
-  
+
+  // optionally, experimentally:
+  //SLF63X.applyJitterPatch();
+
   svgrec = new SVGMicroRecorder(window);
   noLoop();
 }
@@ -119,9 +123,19 @@ function draw() {
   fontsize=9;
   texty+=fontsize*2;
   fontsansi18n.text("Unicode i18n: áåâàäãåčçéêèëğíîïñóôòōõöšßúûùüżž", textx, texty, fontsize);
-  
+
   fontsize=8;
   textx=500; texty=450;
+  font.text("alignX:", textx, texty-20, fontsize, {bold:true});
+  textx = 650;
+  // draw a reference line() the hard way, because of recorder limitations:
+  beginShape(); vertex(textx,texty-20); vertex(textx,texty+10); endShape();
+  font.text("left", textx, texty-15, fontsize, {alignX:"left", alignY:"center"});
+  font.text("center", textx, texty-5, fontsize, {alignX:"center", alignY:"center"});
+  font.text("right", textx, texty+5, fontsize, {alignX:"right", alignY:"center"});
+  
+  fontsize=8;
+  textx=500; texty=500;
   font.text("alignY:", textx, texty-20, fontsize, {bold:true});
   // draw a reference line() the hard way, because of recorder limitations:
   beginShape(); vertex(textx,texty); vertex(textx+455,texty); endShape();
